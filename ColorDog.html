@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Colour the Dog</title>
+<link rel="stylesheet" href="ColorGame.css">
+</head>
+<body>
+<script src="ColorGame.js"></script>
+<script>
+(function () {
+  'use strict';
+  var path = ColorGame.path, rect = ColorGame.rect, sun = ColorGame.sun;
+
+  // Numbered colours
+  var COLORS = [
+    { name: 'Light blue',  c: '#cfe8f5', t: '#24304a' },  // 1
+    { name: 'Yellow',      c: '#f2d21f', t: '#24304a' },  // 2
+    { name: 'Grey',        c: '#77777b', t: '#fff' },     // 3
+    { name: 'Green',       c: '#2fa35a', t: '#fff' },     // 4
+    { name: 'Light green', c: '#b5cf7a', t: '#24304a' },  // 5
+    { name: 'Brown',       c: '#8a5a2b', t: '#fff' },     // 6
+    { name: 'Blue',        c: '#1f4fc4', t: '#fff' },     // 7
+    { name: 'Black',       c: '#2b2b2b', t: '#fff' },     // 8
+    { name: 'Orange',      c: '#f0a04b', t: '#24304a' },  // 9
+    { name: 'Red',         c: '#b3202f', t: '#fff' },     // 10
+    { name: 'Pink',        c: '#e0b3d6', t: '#24304a' },  // 11
+    { name: 'Cream',       c: '#f1dfc6', t: '#24304a' }   // 12
+  ];
+
+  // Boots for a character whose body starts at x
+  function legs(x) {
+    return path('M' + (x + 20) + ',1300 L' + (x + 20) + ',1385 L' + (x - 6) + ',1385 L' + (x - 6) + ',1410 L' + (x + 54) + ',1410 L' + (x + 54) + ',1300 Z'
+      + ' M' + (x + 104) + ',1300 L' + (x + 104) + ',1410 L' + (x + 164) + ',1410 L' + (x + 164) + ',1385 L' + (x + 138) + ',1385 L' + (x + 138) + ',1300 Z');
+  }
+
+  // n = colour number, s = shape, l = label spots [x, y, size]
+  var REGIONS = [
+    { n: 1, s: rect(0, 0, 1500, 1320), l: [[700, 200, 44], [1050, 400, 40]] },                                   // sky
+    { n: 2, s: sun(1250, 235, 68, 88, 190, 8, 28), l: [[1250, 203, 24]] },                                       // sun
+    { n: 5, s: path('M0,760 C40,700 130,690 170,740 C240,730 290,790 260,850 C300,900 270,980 200,990 L0,1000 Z'), l: [[40, 790, 24]] }, // bush
+    { n: 4, s: path('M105,675 C160,700 200,760 260,790 C380,800 480,760 560,700 C620,600 700,520 790,520 C850,440 950,440 1010,520 C1060,560 1080,600 1100,590 C1200,520 1350,480 1500,485 L1500,1300 L160,1300 C160,1100 150,900 105,675 Z'),
+      l: [[1340, 800, 44], [400, 850, 36]] },                                                                    // hills
+    { n: 3, s: path('M190,650 C110,640 90,540 150,500 C100,430 150,340 240,350 C270,280 380,270 420,340 C480,300 570,340 550,420 C620,450 610,550 540,570 C560,650 470,700 410,660 C370,730 250,730 230,670 C215,670 200,662 190,650 Z'),
+      l: [[340, 500, 44]] },                                                                                     // cloud
+    { n: 11, s: rect(0, 1300, 1500, 320), l: [[300, 1500, 44], [1250, 1500, 44]] },                              // ground
+    { n: 6, s: path('M95,1330 C100,1200 100,1050 105,960 L60,840 L85,825 L125,920 L150,870 L135,840 L160,828 L180,865 L215,835 L232,855 L165,960 C165,1080 160,1200 215,1330 Z'), l: [[132, 1150, 26]] }, // tree
+    { n: 7, s: path('M245,1300 C245,1000 480,805 750,805 C1020,805 1255,1000 1255,1300 Z'), l: [[968, 876, 24], [532, 876, 24]] }, // arch
+    { n: 1, s: path('M290,1300 C290,1030 505,850 750,850 C995,850 1210,1030 1210,1300 Z'), l: [[750, 945, 40]] },                 // inside the arch
+    { n: 8, s: path('M668,600 L690,625 L712,598 L722,640 C730,670 715,690 705,695 C730,705 800,720 850,715 C890,700 915,670 925,625 L945,632 C940,690 915,735 880,750 L885,805 L865,805 L855,765 C820,770 770,765 735,755 L722,808 L702,808 L705,745 C680,730 668,700 672,680 C655,665 655,630 668,600 Z'),
+      l: [[790, 741, 22]] },                                                                                     // dog
+    // T
+    { n: 12, s: legs(536), l: [[573, 1350, 18]] },
+    { n: 12, s: rect(536, 1007, 154, 193), l: [[562, 1035, 20]] },
+    { n: 9,  s: rect(536, 1200, 162, 100), l: [[617, 1216, 18]] },
+    // A
+    { n: 5, s: legs(770), l: [[807, 1350, 18]] },
+    { n: 5, s: rect(770, 1015, 158, 285), l: [[797, 1043, 20]] },
+    // P
+    { n: 10, s: legs(990), l: [[1027, 1350, 18]] },
+    { n: 10, s: rect(987, 1007, 166, 293), l: [[1070, 1210, 22]] },
+    { n: 12, s: rect(1008, 1030, 124, 135), l: [[1028, 1050, 18]] }
+  ];
+
+  var DECO =
+      '<text class="decoT" x="613" y="1110" font-size="110">T</text>'
+    + '<text class="decoT" x="849" y="1120" font-size="110">A</text>'
+    + '<text class="decoT" x="1074" y="1104" font-size="96">P</text>'
+    // faces
+    + '<path class="deco" d="M573,1250 a12,10 0 1,0 24,0 a12,10 0 1,0 -24,0 M640,1250 a12,10 0 1,0 24,0 a12,10 0 1,0 -24,0 M595,1277 Q617,1292 640,1277'
+    + ' M808,1225 a12,10 0 1,0 24,0 a12,10 0 1,0 -24,0 M868,1225 a12,10 0 1,0 24,0 a12,10 0 1,0 -24,0 M828,1262 Q850,1278 872,1262'
+    + ' M1040,1258 Q1070,1280 1100,1258'
+    // sun face
+    + ' M1228,240 l0,10 M1272,240 l0,10 M1228,268 Q1250,286 1272,268"/>';
+
+  ColorGame.start({
+    key: 'colordog', title: 'Colour the Dog', emoji: '🐕', party: 'You coloured the dog on the hill just right!',
+    w: 1500, h: 1620, colors: COLORS, regions: REGIONS, deco: DECO,
+    photo: 'Drawings/dog.jpg', crop: [0, 0, 1, 1]
+  });
+})();
+</script>
+</body>
+</html>

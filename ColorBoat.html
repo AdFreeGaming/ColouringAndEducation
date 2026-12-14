@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Colour the Boat</title>
+<link rel="stylesheet" href="ColorGame.css">
+</head>
+<body>
+<script src="ColorGame.js"></script>
+<script>
+(function () {
+  'use strict';
+  var path = ColorGame.path, rect = ColorGame.rect, ell = ColorGame.ell, sun = ColorGame.sun, circleD = ColorGame.circleD;
+
+  // Numbered colours
+  var COLORS = [
+    { name: 'Light blue', c: '#cfe8f5', t: '#24304a' },  // 1
+    { name: 'Yellow',     c: '#f2d21f', t: '#24304a' },  // 2
+    { name: 'Grey',       c: '#a9a9ad', t: '#24304a' },  // 3
+    { name: 'Orange',     c: '#e9a860', t: '#24304a' },  // 4
+    { name: 'Blue',       c: '#4f7fd6', t: '#fff' },     // 5
+    { name: 'Green',      c: '#2fa35a', t: '#fff' },     // 6
+    { name: 'Brown',      c: '#8a5a2b', t: '#fff' },     // 7
+    { name: 'Sand',       c: '#ead2b0', t: '#24304a' },  // 8
+    { name: 'Rose',       c: '#d9aeb0', t: '#24304a' },  // 9
+    { name: 'Purple',     c: '#8e6bb0', t: '#fff' },     // 10
+    { name: 'Red',        c: '#c0392b', t: '#fff' },     // 11
+    { name: 'Peach',      c: '#f2c1a0', t: '#24304a' }   // 12
+  ];
+
+  function fish(cx, cy, rx, ry) {
+    var x = cx + rx - 6;
+    return path('M' + (cx - rx) + ',' + cy + ' a' + rx + ',' + ry + ' 0 1,0 ' + (2 * rx) + ',0 a' + rx + ',' + ry + ' 0 1,0 ' + (-2 * rx) + ',0 Z'
+      + ' M' + x + ',' + cy + ' L' + (x + rx * 0.7) + ',' + (cy - ry) + ' L' + (x + rx * 0.7) + ',' + (cy + ry) + ' Z');
+  }
+
+  // n = colour number, s = shape, l = label spots [x, y, size]
+  var REGIONS = [
+    { n: 1, s: rect(0, 0, 1500, 800), l: [[360, 105, 44], [950, 585, 30]] },                                     // sky
+    { n: 3, s: path('M260,800 C330,500 480,220 560,150 C640,260 800,560 1040,700 L1040,800 Z'), l: [[610, 400, 44]] },   // big mountain
+    { n: 3, s: path('M160,800 C170,640 200,520 235,500 C300,560 380,700 420,800 Z'), l: [[248, 660, 32]] },              // small mountain
+    { n: 2, s: sun(130, 325, 62, 80, 170, 12, 22), l: [[130, 298, 24]] },                                        // sun
+    { n: 8, s: rect(0, 779, 1500, 851), l: [[1300, 1060, 40], [110, 1545, 36]] },                                // sand
+    { n: 5, s: path('M0,779 L1136,779 L1136,885 C1100,930 1000,1000 812,1080 C700,1110 600,1150 520,1193 C440,1240 300,1320 100,1390 L0,1400 Z'), l: [[940, 870, 40], [110, 950, 40]] }, // water
+    { n: 3, s: fish(410, 960, 42, 20), l: [[410, 961, 16]] },
+    { n: 3, s: fish(275, 1105, 62, 36), l: [[275, 1106, 22]] },
+    { n: 4, s: path('M373,783 L805,752 L735,880 L430,893 Z'), l: [[590, 830, 34]] },                             // hull
+    { n: 4, s: path('M540,512 L467,770 L625,757 Z'), l: [[545, 695, 30]] },                                      // sail
+    { n: 3, s: path('M1285,585 C1260,540 1300,500 1320,470 C1330,400 1380,320 1440,270 C1470,250 1490,243 1500,240 L1500,400 C1460,420 1420,470 1390,520 C1370,560 1340,585 1320,585 Z'), l: [[1415, 392, 30]] }, // smoke
+    { n: 12, s: rect(1270, 585, 52, 50), l: [[1296, 608, 16]] },                                                 // chimney
+    { n: 6, s: path('M1140,893 L1140,720 L1205,630 L1450,630 L1475,730 L1475,880 Z'), l: [[1300, 700, 34]] },    // house
+    { n: 5, s: rect(1178, 770, 67, 80), l: [[1211, 810, 20]] },
+    { n: 5, s: rect(1320, 775, 65, 70), l: [[1352, 810, 20]] },
+    { n: 7, s: path('M1048,420 L1084,420 C1086,700 1088,900 1092,990 C1100,1020 1115,1035 1130,1045 L1005,1045 C1025,1035 1040,1020 1045,990 C1048,850 1050,650 1048,420 Z'), l: [[1067, 800, 20]] }, // trunk
+    { n: 6, s: path('M850,500 C790,470 800,400 840,380 C790,320 830,240 900,250 C900,170 990,130 1040,190 C1090,130 1200,150 1200,230 C1270,250 1290,340 1230,380 C1270,440 1210,510 1150,480 C1110,530 1020,520 1000,470 C960,520 880,530 850,500 Z'), l: [[1030, 330, 44]] }, // tree top
+    { n: 9, s: ell(934, 1453, 422, 150), l: [[860, 1565, 36], [1250, 1450, 36]] },                               // play area
+    // flower garden
+    { n: 6, s: path('M200,1420 C240,1360 330,1330 470,1345 L500,1400 L460,1440 L520,1560 L440,1590 C380,1540 330,1520 290,1500 C250,1480 215,1450 200,1420 Z'), l: [[455, 1546, 22]] },
+    { n: 11, s: ell(335, 1392, 24, 24), l: [[335, 1392, 18]] },
+    { n: 5,  s: ell(410, 1398, 24, 24), l: [[410, 1398, 18]] },
+    { n: 2,  s: ell(268, 1432, 24, 24), l: [[268, 1432, 18]] },
+    { n: 11, s: ell(420, 1498, 24, 24), l: [[420, 1498, 18]] },
+    { n: 11, s: ell(771, 1508, 30, 30), l: [[771, 1508, 20]] }                                                   // ball
+  ];
+
+  // Two children: head, shirt and shorts. Arms, legs and hair are drawn as outline only.
+  var DECO = '';
+  function kid(cx, y, n, kick) {
+    DECO += '<path class="deco" style="stroke-width:7" d="M' + (cx - 30) + ',' + (y + 45) + ' L' + (cx - 70) + ',' + (y + 85)
+      + ' M' + (cx + 30) + ',' + (y + 45) + ' L' + (cx + 75) + ',' + (y + 75)
+      + ' M' + (cx - 16) + ',' + (y + 150) + ' L' + (cx - 30) + ',' + (y + 235) + ' l-22,0'
+      + ' M' + (cx + 16) + ',' + (y + 150) + ' L' + (cx + 16 + kick) + ',' + (y + 232) + ' l' + (kick > 0 ? 22 : -22) + ',0"/>'
+      + '<path class="decoFill" d="M' + (cx - 27) + ',' + (y - 4) + ' C' + (cx - 30) + ',' + (y - 38) + ' ' + (cx + 30) + ',' + (y - 38) + ' ' + (cx + 27) + ',' + (y - 4)
+      + ' C' + (cx + 10) + ',' + (y - 18) + ' ' + (cx - 10) + ',' + (y - 18) + ' ' + (cx - 27) + ',' + (y - 4) + ' Z"/>';
+    REGIONS.push({ n: 12, s: ell(cx, y, 26, 26), l: [[cx, y + 6, 16]] });
+    REGIONS.push({ n: n, s: path('M' + (cx - 32) + ',' + (y + 30) + ' L' + (cx + 32) + ',' + (y + 30) + ' L' + (cx + 28) + ',' + (y + 100) + ' L' + (cx - 28) + ',' + (y + 100) + ' Z'), l: [[cx, y + 64, 22]] });
+    REGIONS.push({ n: n, s: path('M' + (cx - 28) + ',' + (y + 100) + ' L' + (cx + 28) + ',' + (y + 100) + ' L' + (cx + 34) + ',' + (y + 152) + ' L' + (cx - 34) + ',' + (y + 152) + ' Z'), l: [[cx, y + 126, 18]] });
+  }
+  kid(657, 1345, 10, 60);
+  kid(1031, 1335, 2, -40);
+
+  DECO += '<path class="deco" d="M540,512 L540,783 M373,783 L430,893'                    // mast
+        + ' M1205,630 L1275,730 L1475,730 M1275,730 L1275,888'                           // house edges
+        + ' M110,318 l0,10 M150,318 l0,10 M108,345 Q130,362 152,345'                     // sun face
+        + ' M385,955 l1,0 M240,1095 l1,0'                                                // fish eyes
+        + ' M700,930 q30,-14 60,0 M620,1010 q30,-14 60,0 M900,960 q30,-14 60,0"/>';      // waves
+
+  ColorGame.start({
+    key: 'colorboat', title: 'Colour the Boat', emoji: '⛵', party: 'You coloured the boat and the beach just right!',
+    w: 1500, h: 1630, colors: COLORS, regions: REGIONS, deco: DECO,
+    photo: 'Drawings/boat.jpg', crop: [0, 0, 1, 1]
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kids Learning Games</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
+    color: #24304a; text-align: center;
+    background: linear-gradient(180deg, #8fd3ff 0%, #c9f0ff 55%, #b8f1b0 100%) fixed;
+    padding: 24px 16px 48px;
+  }
+  h1 { margin: 12px 0 4px; font-size: clamp(30px, 7vw, 56px); color: #fff; text-shadow: 0 4px 0 #2b7bb9; }
+  p.sub { margin: 0 0 28px; font-size: clamp(16px, 3.4vw, 24px); }
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 300px)); gap: 22px; justify-content: center; max-width: 960px; margin: 0 auto; }
+  .game {
+    display: block; text-decoration: none; color: #fff; border-radius: 28px; padding: 26px 18px;
+    background: #f3722c; box-shadow: 0 9px 0 #b94f17; transition: transform .15s;
+  }
+  .game:hover { transform: translateY(-4px) rotate(-1deg); }
+  .game:active { transform: translateY(5px); box-shadow: 0 3px 0 #b94f17; }
+  .game:focus-visible { outline: 4px solid #24304a; outline-offset: 4px; }
+  .game .icon { font-size: 76px; display: block; animation: bob 1.8s ease-in-out infinite; }
+  .game .title { font-size: 28px; font-weight: bold; display: block; margin: 6px 0; }
+  .game .desc { font-size: 17px; display: block; }
+  .game .go { display: inline-block; margin-top: 14px; background: #fff; color: #b94f17; font-weight: bold; font-size: 20px; border-radius: 999px; padding: 8px 22px; }
+  .game.green { background: #2a9d8f; box-shadow: 0 9px 0 #1c6f66; }
+  .game.green:active { box-shadow: 0 3px 0 #1c6f66; }
+  .game.green .go { color: #1c6f66; }
+  .game.blue { background: #277da1; box-shadow: 0 9px 0 #1a5670; }
+  .game.blue:active { box-shadow: 0 3px 0 #1a5670; }
+  .game.blue .go { color: #1a5670; }
+  .game.purple { background: #5e60ce; box-shadow: 0 9px 0 #3f41a0; }
+  .game.purple:active { box-shadow: 0 3px 0 #3f41a0; }
+  .game.purple .go { color: #3f41a0; }
+  .game.red { background: #e63946; box-shadow: 0 9px 0 #a3202b; }
+  .game.red:active { box-shadow: 0 3px 0 #a3202b; }
+  .game.red .go { color: #a3202b; }
+  .game.soon { background: #b9c4d8; box-shadow: 0 9px 0 #8a97b3; color: #24304a; pointer-events: none; }
+  .game.soon .icon { animation: none; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <h1>🎈 Kids Learning Games</h1>
+  <p class="sub">Pick a game to play!</p>
+
+  <div class="games">
+    <a class="game" href="./WeekDays.html">
+      <span class="icon"><svg width="84" height="84" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ffd93b" stroke="#24304a" stroke-width="5"/><circle cx="35" cy="40" r="7" fill="#24304a"/><circle cx="65" cy="40" r="7" fill="#24304a"/><path d="M28 58 Q50 84 72 58" fill="none" stroke="#24304a" stroke-width="6" stroke-linecap="round"/></svg></span>
+      <span class="title">Days of the Week</span>
+      <span class="desc">Learn the seven days, then play four fun levels.</span>
+      <span class="go">Play ▶</span>
+    </a>
+    <a class="game green" href="./ColorDino.html">
+      <span class="icon">🦖</span>
+      <span class="title">Colour the Dino</span>
+      <span class="desc">Colour by numbers. Get them all right for a party!</span>
+      <span class="go">Play ▶</span>
+    </a>
+    <a class="game blue" href="./ColorDog.html">
+      <span class="icon">🐕</span>
+      <span class="title">Colour the Dog</span>
+      <span class="desc">A dog on the hill with T, A and P. Colour by numbers!</span>
+      <span class="go">Play ▶</span>
+    </a>
+    <a class="game purple" href="./ColorBoat.html">
+      <span class="icon">⛵</span>
+      <span class="title">Colour the Boat</span>
+      <span class="desc">A boat, a beach and a ball game. Colour by numbers!</span>
+      <span class="go">Play ▶</span>
+    </a>
+    <a class="game red" href="./ColorCubby.html">
+      <span class="icon">🏠</span>
+      <span class="title">Colour the Cubby</span>
+      <span class="desc">A cubby house with a slide. Colour by numbers!</span>
+      <span class="go">Play ▶</span>
+    </a>
+    <div class="game soon" aria-hidden="true">
+      <span class="icon">🧸</span>
+      <span class="title">More games</span>
+      <span class="desc">Coming soon!</span>
+    </div>
+  </div>
+</body>
+</html>

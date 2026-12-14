@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Colour the Cubby</title>
+<link rel="stylesheet" href="ColorGame.css">
+</head>
+<body>
+<script src="ColorGame.js"></script>
+<script>
+(function () {
+  'use strict';
+  var path = ColorGame.path, rect = ColorGame.rect;
+
+  // Numbered colours
+  var COLORS = [
+    { name: 'Light blue', c: '#cfe8f5', t: '#24304a' },  // 1
+    { name: 'Red',        c: '#d62839', t: '#fff' },     // 2
+    { name: 'Yellow',     c: '#f5e12a', t: '#24304a' },  // 3
+    { name: 'Dark grey',  c: '#5b5b5f', t: '#fff' },     // 4
+    { name: 'Light grey', c: '#c7c7cb', t: '#24304a' },  // 5
+    { name: 'Lilac',      c: '#b9bfe0', t: '#24304a' },  // 6
+    { name: 'Sage green', c: '#8fae8b', t: '#24304a' },  // 7
+    { name: 'Dark green', c: '#14532d', t: '#fff' },     // 8
+    { name: 'Green',      c: '#2e8b3a', t: '#fff' },     // 9
+    { name: 'Blue',       c: '#2f55c8', t: '#fff' }      // 10
+  ];
+
+  // Ladder: two rails and four rungs, as one shape
+  var ladder = 'M445,840 L467,840 L372,1140 L350,1140 Z M520,840 L542,840 L447,1140 L425,1140 Z';
+  [0.2, 0.45, 0.7, 0.92].forEach(function (t) {
+    var y = 840 + 300 * t - 11, x = 456 - 95 * t;
+    ladder += ' M' + x + ',' + y + ' L' + (x + 75) + ',' + y + ' L' + (x + 68) + ',' + (y + 22) + ' L' + (x - 7) + ',' + (y + 22) + ' Z';
+  });
+
+  // n = colour number, s = shape, l = label spots [x, y, size]
+  var REGIONS = [
+    { n: 1, s: rect(0, 0, 1500, 430), l: [[750, 90, 44], [150, 250, 40]] },                    // sky
+    { n: 5, s: rect(0, 426, 1500, 394), l: [[150, 620, 44], [1270, 620, 44]] },                // fence
+    { n: 6, s: rect(0, 820, 1500, 240), l: [[110, 950, 40], [1250, 950, 40], [770, 950, 36]] },// lilac wall
+    { n: 7, s: rect(0, 1060, 1500, 486), l: [[300, 1350, 44], [1150, 1350, 44]] },             // grass
+    // legs and frame under the cubby
+    { n: 4, s: rect(316, 855, 26, 305), l: [[329, 1095, 14]] },
+    { n: 4, s: rect(548, 855, 26, 305), l: [[561, 960, 14]] },
+    { n: 4, s: rect(992, 855, 26, 305), l: [[1005, 1000, 14]] },
+    { n: 4, s: rect(592, 1040, 260, 38), l: [[720, 1059, 20]] },
+    { n: 3, s: rect(342, 1095, 650, 45), l: [[780, 1118, 22]] },
+    { n: 8, s: path('M330,815 L430,840 L165,1165 L78,1105 Z'), l: [[245, 990, 30]] },          // slide
+    { n: 9, s: path(ladder), l: [[450, 986, 14]] },                                            // ladder
+    // top room
+    { n: 3, s: rect(316, 529, 244, 299), l: [[440, 666, 22]] },                                // balcony frame
+    { n: 3, s: rect(560, 529, 458, 299), l: [[900, 760, 36]] },                                // wall
+    { n: 4, s: rect(335, 548, 210, 92), l: [[440, 594, 30]] },
+    { n: 5, s: rect(335, 690, 210, 122), l: [[440, 752, 28]] },                                // railing
+    { n: 4, s: rect(580, 548, 100, 117), l: [[630, 606, 28]] },
+    { n: 10, s: rect(702, 604, 115, 110), l: [[730, 631, 18]] },                               // window
+    { n: 4, s: rect(316, 825, 714, 30), l: [[800, 840, 18]] },                                 // floor
+    { n: 3, s: path('M454,240 L345,530 L548,530 Z'), l: [[455, 440, 30]] },                    // gable
+    { n: 2, s: path('M454,185 L300,545 L345,548 L454,250 Z'), l: [[381, 402, 16]] },           // roof edge
+    { n: 2, s: path('M454,185 L915,195 L1050,537 L560,525 Z'), l: [[760, 360, 48]] }           // roof
+  ];
+
+  var DECO = '<path class="deco" d="M759,604 L759,714 M702,659 L817,659'                       // window cross
+           + ' M385,690 L385,812 M440,690 L440,733 M440,771 L440,812 M495,690 L495,812'        // railing posts
+           + ' M0,600 L316,600 M1030,600 L1500,600 M1280,426 L1280,820"/>';                    // fence boards
+
+  ColorGame.start({
+    key: 'colorcubby', title: 'Colour the Cubby', emoji: '🏠', party: 'You coloured the cubby house just right!',
+    w: 1500, h: 1546, colors: COLORS, regions: REGIONS, deco: DECO,
+    photo: 'Drawings/cubby.jpg', crop: [0, 0, 1, 1]
+  });
+})();
+</script>
+</body>
+</html>

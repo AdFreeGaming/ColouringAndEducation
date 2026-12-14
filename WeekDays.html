@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Days of the Week</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
+    color: #24304a;
+    background: linear-gradient(180deg, #8fd3ff 0%, #c9f0ff 55%, #b8f1b0 100%) fixed;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  button:focus-visible, a:focus-visible { outline: 4px solid #24304a; outline-offset: 3px; }
+
+  header {
+    display: flex; align-items: center; gap: 10px;
+    max-width: 960px; margin: 0 auto; padding: 12px 16px;
+  }
+  header h1 { flex: 1; margin: 0; font-size: clamp(20px, 4vw, 32px); text-align: center; color: #fff; text-shadow: 0 3px 0 #2b7bb9; }
+  .smiley { width: 1.15em; height: 1.15em; vertical-align: -0.22em; }
+  .round {
+    width: 52px; height: 52px; border-radius: 50%; font-size: 24px; line-height: 52px; text-align: center;
+    background: #fff; box-shadow: 0 4px 0 #5aa7d6; text-decoration: none; display: inline-block; padding: 0;
+  }
+  .round:active { transform: translateY(3px); box-shadow: 0 1px 0 #5aa7d6; }
+
+  main { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; }
+  .screen { display: none; }
+  .screen.on { display: block; animation: pop .35s ease; }
+  .card {
+    background: #fff; border-radius: 28px; padding: clamp(16px, 4vw, 32px);
+    box-shadow: 0 8px 0 rgba(36, 48, 74, .15); text-align: center;
+  }
+  h2 { margin: 0 0 8px; font-size: clamp(22px, 5vw, 38px); }
+  p.sub { margin: 0 0 18px; font-size: clamp(16px, 3vw, 22px); color: #55617d; min-height: 1.4em; }
+
+  .big {
+    font-size: clamp(18px, 3.5vw, 26px); font-weight: bold; color: #fff;
+    padding: 14px 26px; border-radius: 20px; background: #2a9d8f; box-shadow: 0 6px 0 #1c6f66;
+    margin: 6px;
+  }
+  .big:active { transform: translateY(4px); box-shadow: 0 2px 0 #1c6f66; }
+  .big.alt { background: #5e60ce; box-shadow: 0 6px 0 #3f41a0; }
+  .big.alt:active { box-shadow: 0 2px 0 #3f41a0; }
+  .big.plain { background: #eef3fb; color: #24304a; box-shadow: 0 6px 0 #c3cee0; }
+  .big.plain:active { box-shadow: 0 2px 0 #c3cee0; }
+
+  /* menu */
+  .learnBtn { display: block; width: 100%; font-size: clamp(22px, 5vw, 34px); padding: 22px; background: #f3722c; box-shadow: 0 8px 0 #b94f17; margin: 0 0 22px; }
+  .learnBtn:active { box-shadow: 0 2px 0 #b94f17; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+  .level {
+    border-radius: 22px; padding: 18px 12px; color: #fff; text-align: center;
+    box-shadow: 0 7px 0 rgba(0, 0, 0, .22);
+  }
+  .level:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+  .level .n { font-size: 44px; display: block; }
+  .level .t { font-size: 22px; font-weight: bold; display: block; }
+  .level .d { font-size: 15px; display: block; margin: 4px 0 8px; opacity: .95; }
+  .level .best { font-size: 24px; letter-spacing: 3px; }
+
+  /* week strip */
+  .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 20px; }
+  .chip {
+    border-radius: 14px; padding: 8px 10px; color: #fff; font-weight: bold; font-size: clamp(12px, 2.2vw, 18px);
+    min-width: 46px; opacity: .45; transition: transform .2s, opacity .2s;
+  }
+  .chip.on { opacity: 1; transform: scale(1.18); box-shadow: 0 4px 0 rgba(0, 0, 0, .2); }
+  .chip.seen { opacity: 1; }
+  .chip.hide { background: #dfe6f2 !important; color: #24304a; opacity: 1; border: 3px dashed #8a97b3; }
+
+  /* learn */
+  .dayCard {
+    border-radius: 26px; color: #fff; padding: 22px 14px; margin: 0 auto 18px; max-width: 520px;
+    box-shadow: 0 8px 0 rgba(0, 0, 0, .2);
+  }
+  .dayCard .num { font-size: 20px; font-weight: bold; opacity: .95; }
+  .dayCard .emoji { font-size: clamp(60px, 14vw, 110px); line-height: 1.15; display: block; animation: bob 1.6s ease-in-out infinite; }
+  .dayCard .name { font-size: clamp(38px, 9vw, 68px); font-weight: bold; letter-spacing: 2px; }
+  .dayCard .name b { color: #ffe66d; }
+  .dayCard .fact { font-size: clamp(16px, 3vw, 22px); margin-top: 6px; }
+
+  /* game */
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tag { background: #24304a; color: #fff; border-radius: 999px; padding: 6px 16px; font-weight: bold; font-size: 16px; }
+  .progress { font-size: 24px; letter-spacing: 2px; }
+  .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 8px 0 6px; }
+  .choice {
+    min-width: 110px; padding: 18px 24px; border-radius: 22px; font-size: clamp(24px, 5vw, 38px); font-weight: bold;
+    background: #ffe66d; color: #24304a; box-shadow: 0 7px 0 #d4b62e;
+  }
+  .choice.letter { font-size: clamp(44px, 10vw, 72px); min-width: 120px; }
+  .choice:active { transform: translateY(4px); box-shadow: 0 3px 0 #d4b62e; }
+  .choice.right { background: #52c41a; color: #fff; box-shadow: 0 7px 0 #36870f; animation: pop .4s ease; }
+  .choice.wrong, .tile.wrong { animation: shake .4s; }
+  .choice:disabled { opacity: .35; }
+  .choice.right:disabled { opacity: 1; }
+  .feedback { min-height: 1.6em; font-size: clamp(18px, 3.6vw, 26px); font-weight: bold; margin-top: 14px; color: #2a9d8f; }
+  .feedback.try { color: #e76f51; }
+
+  .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 22px; }
+  .slot {
+    border: 3px dashed #8a97b3; border-radius: 16px; min-height: 64px; padding: 6px 4px;
+    font-weight: bold; color: #8a97b3; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .slot.next { border-color: #f3722c; background: #fff4ec; }
+  .slot.full { border-style: solid; border-color: transparent; color: #fff; font-size: 17px; animation: pop .35s ease; }
+  .pool .choice { font-size: clamp(18px, 3.4vw, 26px); padding: 14px 18px; min-width: 0; color: #fff; }
+
+  .blanks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 10px 0 22px; }
+  .blank {
+    width: clamp(34px, 8.5vw, 60px); height: clamp(44px, 10vw, 70px); border-bottom: 6px solid #8a97b3; border-radius: 10px 10px 0 0;
+    font-size: clamp(26px, 6.5vw, 46px); font-weight: bold; display: flex; align-items: center; justify-content: center; background: #f3f6fc;
+  }
+  .blank.now { border-color: #f3722c; background: #fff4ec; }
+  .blank.done { color: #fff; border-color: transparent; border-radius: 10px; animation: pop .3s ease; }
+  .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .tile {
+    width: clamp(46px, 11vw, 68px); height: clamp(46px, 11vw, 68px); border-radius: 16px; font-size: clamp(24px, 6vw, 38px); font-weight: bold;
+    background: #ffe66d; color: #24304a; box-shadow: 0 6px 0 #d4b62e;
+  }
+  .tile:active { transform: translateY(4px); box-shadow: 0 2px 0 #d4b62e; }
+  .tile.used { visibility: hidden; }
+  .tile.hint { background: #52c41a; color: #fff; box-shadow: 0 6px 0 #36870f; animation: bob .7s ease-in-out infinite; }
+  .hear { margin-bottom: 6px; }
+
+  /* win */
+  .bigStars { font-size: clamp(54px, 14vw, 96px); letter-spacing: 6px; margin: 6px 0; }
+  .bigStars span { display: inline-block; animation: pop .5s ease backwards; }
+  .bigStars span:nth-child(2) { animation-delay: .25s; }
+  .bigStars span:nth-child(3) { animation-delay: .5s; }
+  .dim { filter: grayscale(1); opacity: .3; }
+
+  .confetti { position: fixed; top: -40px; font-size: 28px; pointer-events: none; z-index: 9; animation: fall var(--t) linear forwards; }
+
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes fall { to { transform: translate(var(--x), 110vh) rotate(540deg); opacity: .6; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="round" href="index.html" title="Back to all games" aria-label="Back to all games">🏠</a>
+  <h1><svg class="smiley" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#ffd93b" stroke="#24304a" stroke-width="5"/><circle cx="35" cy="40" r="7" fill="#24304a"/><circle cx="65" cy="40" r="7" fill="#24304a"/><path d="M28 58 Q50 84 72 58" fill="none" stroke="#24304a" stroke-width="6" stroke-linecap="round"/></svg> Days of the Week</h1>
+  <button class="round" id="musicBtn" title="Music on / off" aria-label="Music on or off">🎵</button>
+</header>
+
+<main>
+  <!-- MENU -->
+  <section class="screen on" id="menu">
+    <div class="card">
+      <h2>Hello, friend! 👋</h2>
+      <p class="sub">First learn the days, then play the games.</p>
+      <button class="big learnBtn" id="learnBtn">📖 Learn the Days</button>
+      <div class="levels" id="levels"></div>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  <section class="screen" id="learn">
+    <div class="card">
+      <div class="strip" id="learnStrip"></div>
+      <div id="learnBody"></div>
+      <div>
+        <button class="big plain" id="prevBtn">⬅ Back</button>
+        <button class="big alt" id="hearBtn">🔊 Hear it</button>
+        <button class="big" id="nextBtn">Next ➡</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="game">
+    <div class="card">
+      <div class="top">
+        <button class="big plain" id="quitBtn" style="margin:0;padding:8px 16px;font-size:16px">⬅ Menu</button>
+        <span class="tag" id="levelTag"></span>
+        <span class="progress" id="progress" aria-label="progress"></span>
+      </div>
+      <h2 id="prompt"></h2>
+      <p class="sub" id="sub"></p>
+      <div id="area"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- WIN -->
+  <section class="screen" id="win">
+    <div class="card">
+      <h2 id="winTitle"></h2>
+      <div class="bigStars" id="winStars"></div>
+      <p class="sub" id="winText"></p>
+      <button class="big plain" id="winMenu">🏠 Menu</button>
+      <button class="big alt" id="winAgain">🔁 Play again</button>
+      <button class="big" id="winNext">Next level ➡</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // Monday is the first day of the week.
+  var DAYS = [
+    { name: 'Monday',    emoji: '🚀', color: '#e63946', fact: 'Monday is the first day of the week. Blast off!' },
+    { name: 'Tuesday',   emoji: '🐢', color: '#f3722c', fact: 'Tuesday is day two. Slow and steady!' },
+    { name: 'Wednesday', emoji: '🐳', color: '#d99a00', fact: 'Wednesday is the middle of the week.' },
+    { name: 'Thursday',  emoji: '🦖', color: '#2a9d8f', fact: 'Thursday is day four. Roar!' },
+    { name: 'Friday',    emoji: '🦊', color: '#277da1', fact: 'Friday is day five. The weekend is near!' },
+    { name: 'Saturday',  emoji: '⚽', color: '#5e60ce', fact: 'Saturday is for playing. It is the weekend!' },
+    { name: 'Sunday',    emoji: '☀️', color: '#d6409f', fact: 'Sunday is the last day of the week.' }
+  ];
+  var LEVELS = [
+    { name: 'First Letter', icon: '🔤', color: '#2a9d8f', desc: 'Pick the first letter of the next day' },
+    { name: 'Next Day',     icon: '📅', color: '#277da1', desc: 'Pick the day that comes next' },
+    { name: 'In Order',     icon: '🧩', color: '#5e60ce', desc: 'Put all seven days in order' },
+    { name: 'Spell It',     icon: '✏️', color: '#e63946', desc: 'Spell every day, in order' }
+  ];
+  var IDX = [0, 1, 2, 3, 4, 5, 6];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  // Shuffle until the result differs from the original order.
+  function scramble(a) {
+    var s, tries = 0;
+    do { s = shuffle(a); tries++; } while (s.join() === a.join() && tries < 20);
+    return s;
+  }
+
+  /* ---------- storage ---------- */
+  function load(key, def) { try { var v = localStorage.getItem(key); return v == null ? def : JSON.parse(v); } catch (e) { return def; } }
+  function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  var best = load('weekdays.best', [0, 0, 0, 0]);
+  var musicWanted = load('weekdays.music', true);
+
+  /* ---------- sound ---------- */
+  var ctx = null, musicGain, sfxGain, musicTimer = null, nextTime = 0, step = 0;
+  var MELODY = [
+    72, 76, 79, 76, 72, 76, 79, 0,   71, 74, 79, 74, 71, 74, 79, 0,
+    69, 72, 76, 72, 69, 72, 76, 0,   69, 72, 77, 72, 76, 74, 72, 0,
+    79, 0, 76, 0, 72, 74, 76, 0,     74, 0, 71, 0, 67, 71, 74, 0,
+    76, 0, 72, 0, 69, 72, 76, 0,     77, 76, 74, 72, 74, 0, 72, 0
+  ];
+  var BASS = [48, 43, 45, 41];
+  var STEP_SEC = 0.27;
+
+  function hz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+  function audio() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      musicGain = ctx.createGain(); musicGain.gain.value = 0.35; musicGain.connect(ctx.destination);
+      sfxGain = ctx.createGain(); sfxGain.gain.value = 0.9; sfxGain.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, t, dur, type, vol, dest) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function schedule() {
+    while (nextTime < ctx.currentTime + 0.3) {
+      var m = MELODY[step % MELODY.length];
+      if (m) tone(hz(m), nextTime, STEP_SEC * 1.6, 'triangle', 0.16, musicGain);
+      if (step % 4 === 0) tone(hz(BASS[Math.floor(step / 8) % 4]), nextTime, STEP_SEC * 3, 'sine', 0.22, musicGain);
+      nextTime += STEP_SEC; step++;
+    }
+  }
+  function startMusic() {
+    if (musicTimer || !audio()) return;
+    nextTime = ctx.currentTime + 0.1;
+    schedule();
+    musicTimer = setInterval(schedule, 100);
+  }
+  function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+  function sfx(notes, gap, type, vol) {
+    if (!audio()) return;
+    var t = ctx.currentTime + 0.01;
+    notes.forEach(function (n, i) { tone(hz(n), t + i * gap, 0.28, type || 'sine', vol || 0.3, sfxGain); });
+  }
+  var sound = {
+    good: function () { sfx([72, 76, 79, 84], 0.09, 'triangle', 0.35); },
+    oops: function () { sfx([57, 53], 0.14, 'sine', 0.25); },
+    tick: function (i) { sfx([72 + (i % 10) * 2], 0, 'triangle', 0.28); },
+    tap:  function () { sfx([67], 0, 'sine', 0.2); },
+    win:  function () { sfx([72, 72, 76, 79, 76, 79, 84, 88], 0.13, 'triangle', 0.35); }
+  };
+  function updateMusicBtn() { $('musicBtn').textContent = musicWanted ? '🎵' : '🔇'; }
+  $('musicBtn').addEventListener('click', function () {
+    musicWanted = !musicWanted; save('weekdays.music', musicWanted);
+    if (musicWanted) startMusic(); else stopMusic();
+    updateMusicBtn();
+  });
+  // Browsers only allow sound after the first tap or key press.
+  function firstGesture() {
+    if (musicWanted) startMusic();
+    document.removeEventListener('pointerdown', firstGesture);
+    document.removeEventListener('keydown', firstGesture);
+  }
+  document.addEventListener('pointerdown', firstGesture);
+  document.addEventListener('keydown', firstGesture);
+  updateMusicBtn();
+
+  /* ---------- voice ---------- */
+  function say(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.85; u.pitch = 1.2;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---------- helpers ---------- */
+  var gen = 0;          // changes whenever the screen changes, so old timers stop
+  var keyHandler = null;
+  function later(fn, ms) { var g = gen; setTimeout(function () { if (g === gen) fn(); }, ms); }
+  function show(id) {
+    gen++; keyHandler = null;
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    ['menu', 'learn', 'game', 'win'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+    window.scrollTo(0, 0);
+  }
+  function confetti(n) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var bits = ['⭐', '🎉', '✨', '😀', '💖', '🎈'];
+    for (var i = 0; i < n; i++) {
+      var c = el('span', 'confetti', bits[i % bits.length]);
+      c.style.left = (Math.random() * 100) + 'vw';
+      c.style.setProperty('--x', (Math.random() * 160 - 80) + 'px');
+      c.style.setProperty('--t', (1.2 + Math.random() * 1.2) + 's');
+      document.body.appendChild(c);
+      setTimeout(function (node) { node.remove(); }, 2600, c);
+    }
+  }
+  function starText(n) { return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); }
+  function wiggle(node) { node.classList.remove('wrong'); void node.offsetWidth; node.classList.add('wrong'); }
+
+  /* ---------- menu ---------- */
+  function renderMenu() {
+    var box = $('levels'); box.innerHTML = '';
+    LEVELS.forEach(function (L, i) {
+      var b = el('button', 'level');
+      b.style.background = L.color;
+      b.appendChild(el('span', 'n', L.icon));
+      b.appendChild(el('span', 't', 'Level ' + (i + 1) + ': ' + L.name));
+      b.appendChild(el('span', 'd', L.desc));
+      b.appendChild(el('span', 'best', starText(best[i] || 0)));
+      b.addEventListener('click', function () { sound.tap(); startLevel(i + 1); });
+      box.appendChild(b);
+    });
+  }
+  function goMenu() { renderMenu(); show('menu'); }
+
+  /* ---------- learn ---------- */
+  var learnAt = 0; // 0..6 are days, 7 is the recap
+  function renderLearnStrip(active) {
+    var s = $('learnStrip'); s.innerHTML = '';
+    DAYS.forEach(function (d, i) {
+      var c = el('button', 'chip' + (i === active ? ' on' : '') + (active === 7 ? ' seen' : ''), d.name.slice(0, 3));
+      c.style.background = d.color;
+      c.setAttribute('aria-label', d.name);
+      c.addEventListener('click', function () { learnGo(i); });
+      s.appendChild(c);
+    });
+  }
+  function learnSpeak() {
+    if (learnAt < 7) { say(DAYS[learnAt].name + '. ' + DAYS[learnAt].fact); return; }
+    // recap: say all seven, lighting each one up
+    var g0 = ++gen, chips = $('learnStrip').children;
+    say(DAYS.map(function (d) { return d.name; }).join(', '));
+    IDX.forEach(function (i) {
+      setTimeout(function () {
+        if (g0 !== gen) return;
+        for (var k = 0; k < chips.length; k++) chips[k].classList.toggle('on', k === i);
+        sound.tick(i);
+      }, i * 750);
+    });
+  }
+  function learnGo(i) {
+    learnAt = i; gen++;
+    renderLearnStrip(i);
+    var body = $('learnBody'); body.innerHTML = '';
+    var card = el('div', 'dayCard');
+    if (i < 7) {
+      var d = DAYS[i];
+      card.style.background = d.color;
+      card.appendChild(el('div', 'num', 'Day ' + (i + 1) + ' of 7'));
+      card.appendChild(el('span', 'emoji', d.emoji));
+      var name = el('div', 'name');
+      name.appendChild(el('b', null, d.name[0]));
+      name.appendChild(document.createTextNode(d.name.slice(1)));
+      card.appendChild(name);
+      card.appendChild(el('div', 'fact', d.fact));
+    } else {
+      card.style.background = '#24304a';
+      card.appendChild(el('span', 'emoji', '🎉'));
+      card.appendChild(el('div', 'fact', 'You know all seven days!'));
+      DAYS.forEach(function (d, k) { card.appendChild(el('div', 'fact', (k + 1) + '. ' + d.emoji + ' ' + d.name)); });
+    }
+    body.appendChild(card);
+    $('prevBtn').style.visibility = i === 0 ? 'hidden' : 'visible';
+    $('nextBtn').textContent = i === 7 ? "Let's play! 🎮" : 'Next ➡';
+    learnSpeak();
+  }
+  $('learnBtn').addEventListener('click', function () { sound.tap(); show('learn'); learnGo(0); });
+  $('prevBtn').addEventListener('click', function () { sound.tap(); learnGo(Math.max(0, learnAt - 1)); });
+  $('hearBtn').addEventListener('click', function () { learnSpeak(); });
+  $('nextBtn').addEventListener('click', function () {
+    sound.tap();
+    if (learnAt === 7) startLevel(1); else learnGo(learnAt + 1);
+  });
+
+  /* ---------- game ---------- */
+  var state = null;
+  function renderProgress() {
+    var s = '';
+    for (var i = 0; i < 7; i++) s += i < state.results.length ? (state.results[i] ? '⭐' : '👍') : '▫️';
+    $('progress').textContent = s;
+  }
+  function feedback(text, bad) {
+    var f = $('feedback'); f.textContent = text; f.classList.toggle('try', !!bad);
+  }
+  function finishItem(firstTry) {
+    state.results.push(firstTry);
+    if (firstTry) state.gold++;
+    state.i++;
+    renderProgress();
+  }
+  function startLevel(n) {
+    state = { level: n, i: 0, gold: 0, results: [], order: n === 2 ? shuffle(IDX) : IDX };
+    show('game');
+    $('levelTag').textContent = 'Level ' + n + ' · ' + LEVELS[n - 1].name;
+    renderProgress();
+    feedback('');
+    if (n <= 2) askQuiz(); else if (n === 3) startOrder(); else askSpell();
+  }
+
+  // Levels 1 and 2: what comes after ...?
+  function askQuiz() {
+    var lvl = state.level, cur = state.order[state.i], ans = (cur + 1) % 7, first = true;
+    var p = $('prompt'); p.innerHTML = '';
+    p.appendChild(document.createTextNode('What day comes after '));
+    var b = el('span', null, DAYS[cur].name); b.style.color = DAYS[cur].color;
+    p.appendChild(b); p.appendChild(document.createTextNode('?'));
+    $('sub').textContent = lvl === 1 ? 'Tap its first letter!' : 'Tap the right day!';
+    feedback('');
+    say('What day comes after ' + DAYS[cur].name + '?');
+
+    var area = $('area'); area.innerHTML = '';
+    var hidden = null;
+    if (lvl === 1) { // helper strip with the answer hidden
+      var strip = el('div', 'strip');
+      DAYS.forEach(function (d, i) {
+        var c = el('span', 'chip seen' + (i === cur ? ' on' : ''), i === ans ? '?' : d.name.slice(0, 3));
+        c.style.background = d.color;
+        if (i === ans) { c.classList.add('hide'); hidden = c; }
+        strip.appendChild(c);
+      });
+      area.appendChild(strip);
+    }
+
+    var opts;
+    if (lvl === 1) {
+      var L = DAYS[ans].name[0];
+      var others = shuffle(['M', 'T', 'W', 'F', 'S'].filter(function (x) { return x !== L; })).slice(0, 2);
+      opts = shuffle([L].concat(others)).map(function (x) { return { label: x, ok: x === L }; });
+    } else {
+      var wrong = shuffle(IDX.filter(function (d) { return d !== ans && d !== cur; })).slice(0, 2);
+      opts = shuffle([ans].concat(wrong)).map(function (d) { return { label: DAYS[d].name, ok: d === ans }; });
+    }
+    var row = el('div', 'choices');
+    opts.forEach(function (o) {
+      var btn = el('button', 'choice' + (lvl === 1 ? ' letter' : ''), o.label);
+      btn.addEventListener('click', function () {
+        if (o.ok) {
+          Array.prototype.forEach.call(row.children, function (x) { x.disabled = true; });
+          btn.classList.add('right');
+          btn.textContent = DAYS[ans].emoji + ' ' + DAYS[ans].name;
+          if (hidden) { hidden.classList.remove('hide'); hidden.classList.add('on'); hidden.textContent = DAYS[ans].name.slice(0, 3); }
+          var msg = ans === 0 ? 'Yes! After Sunday the week starts again with Monday!'
+                  : lvl === 1 ? 'Yes! ' + o.label + ' is for ' + DAYS[ans].name + '!'
+                  : 'Yes! ' + DAYS[ans].name + '!';
+          feedback('🎉 ' + msg); sound.good(); say(msg); confetti(14);
+          finishItem(first);
+          later(function () { if (state.i >= 7) win(); else askQuiz(); }, 2300);
+        } else {
+          first = false; btn.disabled = true; wiggle(btn);
+          sound.oops(); feedback('Almost! Try again 💪', true);
+        }
+      });
+      row.appendChild(btn);
+    });
+    area.appendChild(row);
+  }
+
+  // Level 3: tap the days in order
+  function startOrder() {
+    var first = true;
+    $('prompt').textContent = 'Put the days in order!';
+    $('sub').textContent = 'Start with Monday, the first day of the week.';
+    say('Put the days in order. Start with Monday.');
+    var area = $('area'); area.innerHTML = '';
+    var slots = el('div', 'slots');
+    IDX.forEach(function (i) { slots.appendChild(el('div', 'slot' + (i === 0 ? ' next' : ''), String(i + 1))); });
+    area.appendChild(slots);
+    var pool = el('div', 'choices pool');
+    scramble(IDX).forEach(function (d) {
+      var btn = el('button', 'choice', DAYS[d].name);
+      btn.style.background = DAYS[d].color; btn.style.boxShadow = '0 7px 0 rgba(0,0,0,.25)';
+      btn.addEventListener('click', function () {
+        if (d === state.i) {
+          var slot = slots.children[d];
+          slot.className = 'slot full'; slot.style.background = DAYS[d].color;
+          slot.textContent = DAYS[d].emoji + ' ' + DAYS[d].name;
+          btn.style.visibility = 'hidden';
+          sound.tick(d); say(DAYS[d].name);
+          finishItem(first); first = true;
+          if (state.i >= 7) {
+            feedback('🎉 You did it! The whole week!'); sound.good(); confetti(18);
+            later(win, 1800);
+          } else {
+            slots.children[state.i].classList.add('next');
+            feedback('👍 ' + DAYS[d].name + '!');
+            $('sub').textContent = 'What comes after ' + DAYS[d].name + '?';
+          }
+        } else {
+          first = false; wiggle(btn); sound.oops();
+          feedback(state.i === 0 ? 'Which day is first? Try again 💪' : 'Not yet! What comes after ' + DAYS[state.i - 1].name + '?', true);
+        }
+      });
+      pool.appendChild(btn);
+    });
+    area.appendChild(pool);
+  }
+
+  // Level 4: spell each day, in order
+  function askSpell() {
+    var d = DAYS[state.i], word = d.name.toUpperCase(), pos = 0, clean = true, misses = 0, done = false;
+    $('prompt').textContent = 'Day ' + (state.i + 1) + ' of the week ' + d.emoji;
+    var ask = state.i === 0 ? 'Spell the first day of the week!' : 'Spell the day that comes after ' + DAYS[state.i - 1].name + '!';
+    $('sub').textContent = ask;
+    feedback('');
+    say(ask);
+
+    var area = $('area'); area.innerHTML = '';
+    var hear = el('button', 'big alt hear', '🔊 Hear the day');
+    hear.addEventListener('click', function () { say(d.name); });
+    area.appendChild(hear);
+    var blanks = el('div', 'blanks');
+    for (var i = 0; i < word.length; i++) blanks.appendChild(el('div', 'blank' + (i === 0 ? ' now' : '')));
+    area.appendChild(blanks);
+    var tiles = el('div', 'tiles');
+    scramble(word.split('')).forEach(function (ch) {
+      var t = el('button', 'tile', ch);
+      t.addEventListener('click', function () { press(t); });
+      tiles.appendChild(t);
+    });
+    area.appendChild(tiles);
+
+    function freeTile(ch) {
+      for (var k = 0; k < tiles.children.length; k++) {
+        var t = tiles.children[k];
+        if (t.textContent === ch && !t.classList.contains('used')) return t;
+      }
+      return null;
+    }
+    function press(t) {
+      if (done) return;
+      if (t.textContent === word[pos]) {
+        var hinted = tiles.querySelector('.hint'); if (hinted) hinted.classList.remove('hint');
+        t.classList.add('used');
+        var bl = blanks.children[pos];
+        bl.textContent = word[pos]; bl.className = 'blank done'; bl.style.background = d.color;
+        sound.tick(pos); pos++; misses = 0;
+        if (pos < word.length) { blanks.children[pos].classList.add('now'); feedback(''); return; }
+        done = true;
+        var msg = 'Yes! ' + d.name + '!';
+        feedback('🎉 ' + msg); sound.good(); say(msg); confetti(14);
+        finishItem(clean);
+        later(function () { if (state.i >= 7) win(); else askSpell(); }, 2100);
+      } else {
+        clean = false; misses++; wiggle(t); sound.oops();
+        feedback('Not that one. Try again 💪', true);
+        if (misses >= 2) { var h = freeTile(word[pos]); if (h) h.classList.add('hint'); }
+      }
+    }
+    keyHandler = function (key) {
+      var ch = key.toUpperCase();
+      if (!/^[A-Z]$/.test(ch)) return;
+      var t = freeTile(ch);
+      if (t) press(t);
+    };
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (keyHandler && !e.ctrlKey && !e.metaKey && !e.altKey) keyHandler(e.key);
+  });
+
+  /* ---------- win ---------- */
+  function win() {
+    var n = state.level, stars = state.gold === 7 ? 3 : state.gold >= 4 ? 2 : 1;
+    if (stars > (best[n - 1] || 0)) { best[n - 1] = stars; save('weekdays.best', best); }
+    show('win');
+    $('winTitle').textContent = stars === 3 ? '🏆 Perfect!' : stars === 2 ? '🎉 Great job!' : '👏 Well done!';
+    var ws = $('winStars'); ws.innerHTML = '';
+    for (var i = 0; i < 3; i++) ws.appendChild(el('span', i < stars ? null : 'dim', '⭐'));
+    $('winText').textContent = 'You got ' + state.gold + ' out of 7 right on the first try.'
+      + (n === 4 && stars === 3 ? ' You are a Days of the Week champion!' : '');
+    $('winNext').style.display = n < 4 ? '' : 'none';
+    sound.win(); confetti(40);
+    say(stars === 3 ? 'Perfect! You are a star!' : 'Well done! You finished level ' + n + '!');
+  }
+  $('winMenu').addEventListener('click', function () { sound.tap(); goMenu(); });
+  $('winAgain').addEventListener('click', function () { sound.tap(); startLevel(state.level); });
+  $('winNext').addEventListener('click', function () { sound.tap(); startLevel(Math.min(4, state.level + 1)); });
+  $('quitBtn').addEventListener('click', function () { sound.tap(); goMenu(); });
+
+  renderMenu();
+})();
+</script>
+</body>
+</html>
